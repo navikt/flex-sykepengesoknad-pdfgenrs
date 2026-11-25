@@ -34,8 +34,7 @@
   egenmeldingsdagerFraSykmelding,
 )
 #linebreak()
-#sporsmalBlokk(
+#sporsmalIterering(
     sporsmalene,
-    flereInntektskilderGhost: flereInntektskilderGhost
+    ghostInntektskilder: flereInntektskilderGhost
 )
-

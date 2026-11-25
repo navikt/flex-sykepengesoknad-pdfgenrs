@@ -1,4 +1,4 @@
-#import "verktoy.typ": *
+#import "hjelpefunksjoner.typ": *
 
 #let oppsett(doc, tittel: "Søknad om sykepenger") = {
   set document(title: tittel)
@@ -31,19 +31,16 @@
 ]
 
 #let soknadMottakereBlokk(innsendtDato, innsendtTid, sendtArbeidsgiver) = [
-
     #let visMottakere = (
         (innsendtDato, "Sendt til Nav"),
         (innsendtTid, "Sendt til Nav"),
         (sendtArbeidsgiver, "Sendt til Arbeidsgiver")
     )
-
     #align(left)[
         #for (verdi, mottaker) in visMottakere [
             #if verdi!=none and verdi!="" [
                 #heading(level:3)[#mottaker]
                 #formaterDato(verdi)
-
             ]
         ]
     ]
@@ -64,7 +61,7 @@
 
 #let soknadsPeriodeBlokk(periode) = [
     #if (periode.at("fom", default: "") != "") [
-        === #periode.at("fom") - #periode.at("tom", default: "?")
+        === #formaterDato(periode.at("fom")) - #formaterDato(periode.at("tom", default: ""))
     ]
     #if periode.at("grad", default: none) != none [
         #periode.at("grad")% sykmeldt
@@ -125,9 +122,7 @@
           #soknadsPeriodeBlokk(periode)
         ]
     ]
-
     #sykmeldingSkrevet(sykmeldingUtskrevet)
     #arbeidsgiverBlokk(arbeidsgiver)
     #egenmeldingBlokk(egenmeldingsdagerFraSykmelding)
-
 ]

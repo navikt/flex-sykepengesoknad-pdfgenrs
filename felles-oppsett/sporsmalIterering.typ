@@ -1,83 +1,97 @@
 #import "svartypeBlokker.typ":*
 
+/*
+- Burde radio være en egen komponent eller går det greit at checkbox og radio bruker det
+    samme?
+- Burde radiogruppeukekalender være noe eget? Det er datoer, men kan være ikke oppgitt i
+    skrevet med tekst
+*/
+
 #let svartyper = (
         "AAR_MAANED": (s, ghost) => datoer(s),
-        "BELOP" : (s, ghost) => belop(s),
-        "CHECKBOX": (s, ghost) => checkbox(s),
-        "CHECKBOX_GRUPPE": (s, ghost) => sporsmalGruppering(s),
-        "CHECKBOX_PANEL" : (s, ghost) => checkboxPanel(s),
+        "BELOP" : (s, ghost) => tall(s, enhet: "kr"),
+        "CHECKBOX": (s, ghost) => checkbox(s, "checkbox"),
+        "CHECKBOX_GRUPPE": (s, ghost) => visSporsmalstekst(s.at("sporsmalstekst", default: none)),
+        "CHECKBOX_PANEL" : (s, ghost) => checkbox(s, "checkbox"),
         "COMBOBOX_SINGLE": (s, ghost) => vanligTekst(s),
         "DATO": (s, ghost) => datoer(s),
         "DATOER": (s, ghost) => datoer(s),
         "FRITEKST": (s, ghost) => vanligTekst(s),
         "IKKE_RELEVANT": (s, ghost) => ikkeRelevant(s),
-        "INFO_BEHANDLINGSDAGER" : (s, ghost) => sporsmalGruppering(s),
-        "JA_NEI": (s, ghost) => jaNei(s, flereInntektskilderGhost: ghost),
-        "KILOMETER" : (s, ghost) => kilometer(s),
+        "INFO_BEHANDLINGSDAGER" : (s, ghost) => visSporsmalstekst(s.at("sporsmalstekst", default: none)),
+        "JA_NEI": (s, ghost) => checkbox(s, "jaNei", flereInntektskilderGhost: ghost), //forbedringspotensiale
+        "KILOMETER" : (s, ghost) => tall(s, enhet: "km"),
         "LAND": (s, ghost) => land(s),
         "PERIODE": (s, ghost) => perioder(s),
         "PERIODER": (s, ghost) => perioder(s),
-        "PROSENT": (s, ghost) => tall(s),
-        "RADIO": (s, ghost) => radio(s),
-        "RADIO_GRUPPE": (s, ghost) => sporsmalGruppering(s),
-        "RADIO_GRUPPE_TIMER_PROSENT": (s, ghost) => sporsmalGruppering(s),
-        "RADIO_GRUPPE_UKEKALENDER" : (s, ghost) => radioGruppeUkekalender(s),
+        "PROSENT": (s, ghost) => tall(s, enhet: "%"),
+        "RADIO": (s, ghost) => checkbox(s, "radio"),
+        "RADIO_GRUPPE": (s, ghost) => visSporsmalstekst(s.at("sporsmalstekst", default: none)),
+        "RADIO_GRUPPE_TIMER_PROSENT": (s, ghost) => visSporsmalstekst(s.at("sporsmalstekst", default: none)),
+        "RADIO_GRUPPE_UKEKALENDER" : (s, ghost) => datoer(s, visSpm: false),
         "TALL": (s, ghost) => tall(s),
-        "TIMER": (s, ghost) => tall(s),
+        "TIMER": (s, ghost) => tall(s, enhet: "timer"),
     )
 
-#let ikkeVisMedTag = (
+#let skjulteTags = (
+    "INGEN_TAG",
     "TIL_SLUTT"
 )
 
-#let vurderSporsmal(sporsmal, hakkInnover: 0, flereInntektskilderGhost:() ) = [
-    #let sporsmalSvartype = sporsmal.at("svartype", default: "")
-    #let vis = svartyper.at(sporsmalSvartype, default: (s, ghost) => [])
+#let skjulteUnderSpm = (
+    "HVOR_MYE_TIMER_0",
+    "HVOR_MYE_PROSENT_0"
+)
 
-    #pad(left: hakkInnover * 12pt)[#vis(sporsmal, flereInntektskilderGhost)]
-]
+#let visUnderSpm(spm, flereInntektskilderGhost: (), indent:0) = {
+    let spmType = spm.at("svartype", default: "")
+    let spmBlokk = svartyper.at(spmType, default: (s, ghost) => [])
+    let innhold = spmBlokk(spm, flereInntektskilderGhost)
+    if innhold != none {
+        block(inset: (left: indent * 12pt))[#innhold]
+    }
+}
 
-#let vis(sporsmalSvartype) = svartyper.keys().contains(sporsmalSvartype)
+#let underspm(spm, indent:0) = {
+    let spmSvarListe = tilSvarListe(spm.at("svar", default: ""))
+    let spmSvar = if spmSvarListe.len()!=0 {spmSvarListe.first()} else {none}
+    let kriterieForVisning = spm.at("kriterieForVisningAvUndersporsmal", default: none)
+    let underspmListe = spm.at("undersporsmal", default: ())
 
-#let sporsmalBlokk(sporsmalene, flereInntektskilderGhost:() ) = [
+    if (underspmListe.len() != 0) and kriterieForVisning in (spmSvar, none) {
+        for spmItem in underspmListe {
+            if (spmItem.at("svartype", default: "INGEN_SVARTYPE") in svartyper.keys()
+                and spmItem.at("tag", default: "INGEN_TAG") not in skjulteUnderSpm) {
+                visUnderSpm(spmItem, indent: indent)
+                underspm(spmItem, indent: indent+1)
+            } else {
+                underspm(spmItem, indent: indent)
+           }
+        }
+    }
+}
 
-    #for sporsmal in sporsmalene [
-
-        #if sporsmal.at("tag", default:"") not in ikkeVisMedTag [
+#let sporsmalIterering(spmListe, ghostInntektskilder:()) = {
+    for spm in spmListe {
+        let topLevelSpm = none
+        let underspmIndent = 0
+        let spmTag = spm.at("tag", default:"INGEN_TAG")
+        if spmTag not in skjulteTags {
+            let spmType = spm.at("svartype", default:"")
+            topLevelSpm = svartyper.at(spmType, default: (s, ghost) => none)(spm, ghostInntektskilder)
+            underspmIndent = 1
+        }
+        let underSpmListe = spm.at("undersporsmal", default: ())
+        if topLevelSpm!=none or underSpmListe.len()!=0 [
             #block(
+                below: 13pt,
                 stroke: (bottom: 0.5pt + gray),
-                inset: (bottom: 6pt),
-                width: 100%
+                inset: (bottom: 13pt),
+                width: 100%,
             )[
-                #vurderSporsmal(
-                    sporsmal,
-                    flereInntektskilderGhost:flereInntektskilderGhost
-                )
-                #let undersporsmalBlokk(sporsmal, nivaa: 1) = {
-                    let undersporsmal = sporsmal.at("undersporsmal", default: ())
-                    let kriterieUndersporsmal = sporsmal.at("kriterieForVisningAvUndersporsmal", default: none)
-                    let svar() = {
-                        let svarene = sporsmal.at("svar", default: ())
-                        if svarene.len() != 0 {return svarene.first().at("verdi", default: none)} else {return none}
-                    }
-                    if (
-                        (undersporsmal != none)
-                        and (
-                            (kriterieUndersporsmal==none) or (kriterieUndersporsmal==svar())
-                        )
-                    ){
-                        for underUnderSporsmal in undersporsmal {
-                            if vis(underUnderSporsmal.at("svartype", default: "")) == true [
-                                #vurderSporsmal(underUnderSporsmal, hakkInnover: nivaa)
-                                #undersporsmalBlokk(underUnderSporsmal,nivaa: nivaa + 1)
-                            ] else [
-                                #undersporsmalBlokk(underUnderSporsmal,nivaa: nivaa)
-                            ]
-                        }
-                    }
-                }
-                #undersporsmalBlokk(sporsmal)
+                #topLevelSpm
+                #underspm(spm, indent: underspmIndent)
             ]
         ]
-    ]
-]
+    }
+}
