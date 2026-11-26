@@ -24,7 +24,7 @@
             #visSporsmalstekst(spm.at("sporsmalstekst", default: none))
             #hStack(
                 box(image("/resources/Checkboks.png", width: 4mm, alt: "Checkbox"),baseline: 15%),
-                svarListe.first()
+                ("JA": "Ja", "NEI": "Nei").at(svarListe.first(), default: svarListe.first())
             )
         ] else [
             #hStack(
@@ -76,9 +76,9 @@
         none
     } else [
         #visSporsmalstekst(spm.at("sporsmalstekst", default: none))
-        #svarListe.first()
-        #if enhet!=none [#enhet]
-        #if spmUnderTekst!=none and spmUnderTekst.contains(regex("(?i)prosent")) [%]
+        #svarListe.first() #spmUnderTekst
+        //#if enhet!=none [#enhet]
+        //#if spmUnderTekst!=none and spmUnderTekst.contains(regex("(?i)prosent")) [%]
     ]
 }
 

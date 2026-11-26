@@ -1,21 +1,6 @@
 #import "hjelpefunksjoner.typ": *
 
-#let oppsett(doc, tittel: "Søknad om sykepenger") = {
-  set document(title: tittel)
-  set text(font: "Source Sans 3", lang: "nb", size: 11pt)
-  set page(
-    paper: "a4",
-    margin: (top: 16.9mm, bottom: 19.6mm, left: 16.9mm, right: 16.9mm),
-    footer: context align(right)[
-      #text(size: 9pt)[Side #counter(page).display() av #counter(page).final().at(0)]
-    ],
-    numbering: "1",
-    number-align: right
-  )
-  doc
-}
-
-#let soknadHeading(tittel) = [
+#let soknadOverskrift(arbeidssituasjon) = [
     #block(
     fill: rgb("#C2EAF7"),
       inset: 8pt,
@@ -24,8 +9,8 @@
           columns: (auto, 1fr),
           column-gutter: 12pt,
           align: (horizon),
-          image("/resources/Navlogo.png", width: 22mm, alt: "Nav"),
-          align(left)[= #tittel],
+          image("/resources/Navlogo.png", width: 15mm, alt: "Nav"),
+          align(left)[= #finnDokumentOverskrift(arbeidssituasjon)],
         )
     ]
 ]
@@ -77,7 +62,7 @@
 #let sykmeldingSkrevet(sykmeldingUtskrevet) = [
     #if sykmeldingUtskrevet!="" and sykmeldingUtskrevet!=none [
         #heading(level: 3)[Dato sykmeldingen ble skrevet]
-        #sykmeldingUtskrevet
+        #formaterDato(sykmeldingUtskrevet)
     ]
 ]
 
@@ -92,14 +77,13 @@
     #if egenmeldingsdager.len() > 0 [
         === Egenmeldingsdager
         #for dag in egenmeldingsdager [
-            #dag
+            #formaterDato(dag)
             #linebreak()
         ]
     ]
 ]
 
-#let topseksjonen(
-    tittel,
+#let toppSeksjonen(
     navn,
     fnr,
     innsendtDato,
@@ -108,9 +92,10 @@
     soknadPerioder,
     sykmeldingUtskrevet,
     arbeidsgiver,
-    egenmeldingsdagerFraSykmelding
+    egenmeldingsdagerFraSykmelding,
+    arbeidssituasjon
 ) = [
-    #soknadHeading(tittel)
+    #soknadOverskrift(arbeidssituasjon)
     #grid(
       columns: (1fr, 1fr),
       column-gutter: 12pt,

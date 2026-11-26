@@ -1,4 +1,4 @@
-#import "svartypeBlokker.typ":*
+#import "svarBlokker.typ":*
 
 /*
 - Burde radio være en egen komponent eller går det greit at checkbox og radio bruker det
@@ -31,7 +31,7 @@
         "RADIO_GRUPPE_UKEKALENDER" : (s, ghost) => datoer(s, visSpm: false),
         "TALL": (s, ghost) => tall(s),
         "TIMER": (s, ghost) => tall(s, enhet: "timer"),
-    )
+)
 
 #let skjulteTags = (
     "INGEN_TAG",
@@ -84,8 +84,9 @@
         let underSpmListe = spm.at("undersporsmal", default: ())
         if topLevelSpm!=none or underSpmListe.len()!=0 [
             #block(
+                breakable: false,
                 below: 13pt,
-                stroke: (bottom: 0.5pt + gray),
+                stroke: (bottom: 0.5pt + rgb("#555555")),
                 inset: (bottom: 13pt),
                 width: 100%,
             )[

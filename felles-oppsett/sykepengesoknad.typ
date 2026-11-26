@@ -1,0 +1,42 @@
+#import "/felles-oppsett/sporsmalIterering.typ": *
+#import "/felles-oppsett/toppSeksjonen.typ": *
+
+#let dokumentOppsett(pdfInnhold, arbeidssituasjon: none) = {
+    set document(title: finnDokumentOverskrift(arbeidssituasjon))
+    set page(
+        paper: "a4",
+        margin: (top: 10mm, bottom: 10mm, left: 10mm, right: 10mm),
+        footer: context align(right)[
+            #text(size: 9pt)[Side #counter(page).display() av #counter(page).final().at(0)]
+        ],
+        numbering: "1",
+        number-align: right
+    )
+    set text(font: "Source Sans 3", lang: "nb", size: 11pt)
+    show heading: set block(above: 15pt)
+    pdfInnhold
+}
+
+#let sykepengesoknad(soknadData) = [
+    //Show sender pdf innholdet implisitt til dokumentOppsett
+    #show: dokumentOppsett.with(arbeidssituasjon: soknadData.arbeidssituasjon)
+
+    #toppSeksjonen(
+        soknadData.navn,
+        soknadData.fnr,
+        soknadData.innsendtDato,
+        soknadData.innsendtTid,
+        soknadData.at("sendtArbeidsgiver", default: ""),
+        soknadData.soknadPerioder,
+        soknadData.at("sykmeldingUtskrevet", default: ""),
+        soknadData.at("arbeidsgiver", default: ""),
+        soknadData.at("egenmeldingsdagerFraSykmelding", default: ()),
+        soknadData.arbeidssituasjon,
+    )
+    #linebreak()
+    #sporsmalIterering(
+        soknadData.sporsmal,
+        ghostInntektskilder: soknadData.at("flereInntektskilderGhost", default: ()),
+    )
+]
+

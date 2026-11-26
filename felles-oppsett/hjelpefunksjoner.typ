@@ -3,14 +3,14 @@
         let d = iso.slice(0, 10).split("-")
         let dato = datetime(year: int(d.at(0)), month: int(d.at(1)), day: int(d.at(2))).display("[day].[month].[year]")
         if iso.len() >= 16 {
-            dato + " kl." + iso.slice(11, 16)
+            dato + ", kl." + iso.slice(11, 16)
         } else {
             dato
         }
     }
 }
 
-#let finnDokumentTittel(soknadstype) = {
+#let finnDokumentOverskrift(arbeidssituasjon) = {
     let dokumentTittel = (
         "annetarbeidsforhold" : "Søknad om sykepenger",
         "arbeidsledig" : "Søknad om sykepenger for arbeidsledige",
@@ -21,11 +21,11 @@
         "friskmeldt" : "Søknad om sykepenger ved friskmelding til arbeidsformidling",
         "gradert reisetilskudd" : "Søknad om sykepenger med reisetilskudd",
         "reisetilskudd" : "reisetilskudd",
-        "selvstendignaeringsdrivende" : "basert på arbeidssituasjon", //TODO
-        "selvstendignaeringsdrivende_gammel" : "basert på arbeidssituasjon", //TODO
+        "selvstendignaeringsdrivende" : "Søknad om sykepenger for arbeidssituasjon", //TODO
+        "selvstendignaeringsdrivende_gammel" : "Søknad om sykepenger for arbeidssituasjon", //TODO
         "sykepengerutland" : "å beholde sykepenger utenfor EØS"
     )
-    return dokumentTittel.at(soknadstype)
+    return dokumentTittel.at(arbeidssituasjon, default: "arbeidstakere")
 }
 
 #let tilSvarListe(svarDictListe) = {
@@ -37,7 +37,7 @@
 #let hStack(..innhold) = [
     #grid(
         columns: (auto, 1fr),
-        column-gutter: 8pt,
+        column-gutter: 10pt,
         align: horizon,
         ..innhold
     )
@@ -55,6 +55,7 @@
     return if spmTekst==none or not (spmTekst.contains(" ")) {
         none
     } else [
+        #v(5pt)
         #heading(level: 3)[#spmTekst]
     ]
 }
