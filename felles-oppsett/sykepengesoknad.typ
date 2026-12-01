@@ -22,20 +22,20 @@
     #show: dokumentOppsett.with(arbeidssituasjon: soknadData.arbeidssituasjon)
 
     #toppSeksjonen(
-        soknadData.navn,
-        soknadData.fnr,
-        soknadData.innsendtDato,
-        soknadData.innsendtTid,
-        soknadData.at("sendtArbeidsgiver", default: ""),
-        soknadData.soknadPerioder,
-        soknadData.at("sykmeldingUtskrevet", default: ""),
-        soknadData.at("arbeidsgiver", default: ""),
+        soknadData.at("navn", default: ("")),
+        soknadData.at("fnr", default: ("")),
+        soknadData.at("innsendtDato", default: ("")),
+        soknadData.at("innsendtTid", default: ("")),
+        soknadData.at("sendtArbeidsgiver", default: ("")),
+        soknadData.at("soknadPerioder", default: ()),
+        soknadData.at("sykmeldingUtskrevet", default: ("")),
+        soknadData.at("arbeidsgiver", default: ("")),
         soknadData.at("egenmeldingsdagerFraSykmelding", default: ()),
-        soknadData.arbeidssituasjon,
+        soknadData.at("arbeidssituasjon", default: "arbeidstakere"),
     )
-    #linebreak()
+    #v(30pt)
     #sporsmalIterering(
-        soknadData.sporsmal,
+        soknadData.at("sporsmal", default: ()),
         ghostInntektskilder: soknadData.at("flereInntektskilderGhost", default: ()),
     )
 ]

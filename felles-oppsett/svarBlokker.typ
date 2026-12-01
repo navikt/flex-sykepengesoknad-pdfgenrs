@@ -43,6 +43,7 @@
         #let perioderRaw = tilSvarListe(periodeDictListe)
         #let perioderCleaned = perioderRaw.map(periode => periode
             .replace(regex("[{}\"]"), "")
+            .replace(regex(" "), "")
             .replace(regex("fom:|tom:"), "")
         )
         #visSporsmalstekst(spm.at("sporsmalstekst", default: none))
