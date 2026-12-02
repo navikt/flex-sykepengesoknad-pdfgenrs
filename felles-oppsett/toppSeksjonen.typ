@@ -1,6 +1,6 @@
 #import "hjelpefunksjoner.typ": *
 
-#let soknadOverskrift(arbeidssituasjon) = [
+#let soknadOverskrift(soknadstype, arbeidssituasjon) = [
     #block(
     fill: rgb("#C2EAF7"),
       inset: 8pt,
@@ -10,7 +10,7 @@
           column-gutter: 12pt,
           align: (horizon),
           image("/resources/Navlogo.png", width: 15mm, alt: "Nav"),
-          align(left)[= #finnDokumentOverskrift(arbeidssituasjon)],
+          align(left)[= #finnDokumentOverskrift(soknadstype, arbeidssituasjon)],
         )
     ]
 ]
@@ -93,9 +93,10 @@
     sykmeldingUtskrevet,
     arbeidsgiver,
     egenmeldingsdagerFraSykmelding,
-    arbeidssituasjon
+    arbeidssituasjon,
+    soknadstype
 ) = [
-    #soknadOverskrift(arbeidssituasjon)
+    #soknadOverskrift(soknadstype, arbeidssituasjon)
     #grid(
       columns: (1fr, 1fr),
       column-gutter: 12pt,

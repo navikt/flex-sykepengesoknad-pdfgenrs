@@ -1,8 +1,8 @@
 #import "/felles-oppsett/sporsmalIterering.typ": *
 #import "/felles-oppsett/toppSeksjonen.typ": *
 
-#let dokumentOppsett(pdfInnhold, arbeidssituasjon: none) = {
-    set document(title: finnDokumentOverskrift(arbeidssituasjon))
+#let dokumentOppsett(pdfInnhold, soknadstype: "ARBEIDSTAKERE", arbeidssituasjon: none) = {
+    set document(title: finnDokumentOverskrift(soknadstype, arbeidssituasjon))
     set page(
         paper: "a4",
         margin: (top: 10mm, bottom: 10mm, left: 10mm, right: 10mm),
@@ -18,9 +18,12 @@
 }
 
 #let sykepengesoknad(soknadData) = [
-    //Show sender pdf innholdet implisitt til dokumentOppsett
-    #show: dokumentOppsett.with(arbeidssituasjon: soknadData.arbeidssituasjon)
 
+    //Show sender pdf innholdet implisitt til dokumentOppsett
+    #show: dokumentOppsett.with(
+        soknadstype: soknadData.at("soknadstype", default: "ARBEIDSTAKERE"),
+        arbeidssituasjon: soknadData.at("arbeidssituasjon", default: "arbeidstaker")
+    )
     #toppSeksjonen(
         soknadData.at("navn", default: ("")),
         soknadData.at("fnr", default: ("")),
@@ -31,7 +34,8 @@
         soknadData.at("sykmeldingUtskrevet", default: ("")),
         soknadData.at("arbeidsgiver", default: ("")),
         soknadData.at("egenmeldingsdagerFraSykmelding", default: ()),
-        soknadData.at("arbeidssituasjon", default: "arbeidstakere"),
+        soknadData.at("arbeidssituasjon", default: "arbeidstaker"),
+        soknadData.at("soknadstype", default: "ARBEIDSTAKERE"),
     )
     #v(30pt)
     #sporsmalIterering(

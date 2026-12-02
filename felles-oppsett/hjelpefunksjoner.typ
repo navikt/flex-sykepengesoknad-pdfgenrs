@@ -10,22 +10,21 @@
     }
 }
 
-#let finnDokumentOverskrift(arbeidssituasjon) = {
+#let finnDokumentOverskrift(soknadstype, arbeidssituasjon) = {
     let dokumentTittel = (
-        "annetarbeidsforhold" : "Søknad om sykepenger",
-        "arbeidsledig" : "Søknad om sykepenger for arbeidsledige",
-        "arbeidstakere" : "Søknad om sykepenger",
-        "arbeidstakere_gammel_oppsummering": "Søknad om sykepenger",
-        "behandlingsdager" : "Søknad om sykepenger for enkeltstående behandlingsdager",
-        "fiskere" : "Søknad om sykepenger",
-        "friskmeldt" : "Søknad om sykepenger ved friskmelding til arbeidsformidling",
-        "gradert reisetilskudd" : "Søknad om sykepenger med reisetilskudd",
-        "reisetilskudd" : "reisetilskudd",
-        "selvstendignaeringsdrivende" : "Søknad om sykepenger for arbeidssituasjon", //TODO
-        "selvstendignaeringsdrivende_gammel" : "Søknad om sykepenger for arbeidssituasjon", //TODO
-        "sykepengerutland" : "å beholde sykepenger utenfor EØS"
+        "ANNET_ARBEIDSFORHOLD" : "Søknad om sykepenger",
+        "ARBEIDSLEDIG" : "Søknad om sykepenger for arbeidsledige",
+        "ARBEIDSTAKERE" : "Søknad om sykepenger",
+        "BEHANDLINGSDAGER" : "Søknad om sykepenger for enkeltstående behandlingsdager",
+        "FISKERE" : "Søknad om sykepenger",
+        "FRISKMELDT_TIL_ARBEIDSFORMIDLING" : "Søknad om sykepenger ved friskmelding til arbeidsformidling",
+        "GRADERT_REISETILSKUDD" : "Søknad om sykepenger med reisetilskudd",
+        "REISETILSKUDD" : "reisetilskudd",
+        "SELVSTENDIGE_OG_FRILANSERE" : "Søknad om sykepenger for " + arbeidssituasjon,
+        "OPPHOLD_UTLAND" : "å beholde sykepenger utenfor EØS"
     )
-    return dokumentTittel.at(arbeidssituasjon, default: "arbeidstakere")
+
+    return dokumentTittel.at(soknadstype, default: "Søknad om sykepenger")
 }
 
 #let tilSvarListe(svarDictListe) = {
